@@ -1,0 +1,28 @@
+stages: [test, build]
+
+backend:test:
+  stage: test
+  image: python:3.14-slim
+  script:
+    - cd backend
+    - pip install -e ".[dev]"
+    - python -m pytest
+
+frontend:test:
+  stage: test
+  image: node:26-slim
+  script:
+    - cd frontend
+    - npm ci
+    - npm test
+
+frontend:build:
+  stage: build
+  image: node:26-slim
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    paths: [frontend/dist/]
+    expire_in: 1 week
