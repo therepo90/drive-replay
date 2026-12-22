@@ -1,0 +1,54 @@
+:host {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: var(--radius);
+}
+
+video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.box {
+  position: absolute;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+
+  span {
+    position: absolute;
+    bottom: 100%;
+    left: -2px;
+    padding: 1px 5px;
+    background: currentColor;
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: nowrap;
+
+    &.inside {
+      top: 0;
+      bottom: auto;
+      left: 0;
+    }
+
+    // The text needs its own colour: the parent's one is the label's background.
+    &::first-line {
+      color: #0b1014;
+    }
+  }
+}
+
+h2 {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  margin: 0;
+  padding: 3px 9px;
+  background: rgb(11 16 20 / 72%);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}

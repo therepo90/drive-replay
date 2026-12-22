@@ -1,0 +1,22 @@
+:root {
+  --bg: #0b1014;
+  --panel: #10171d;
+  --line: #2d3a45;
+  --text: #f2f6f8;
+  --muted: #8fa1b0;
+  --accent: #3dd6c3;
+  --warning: #ffb43d;
+  --radius: 6px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif;
+}

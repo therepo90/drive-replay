@@ -1,0 +1,83 @@
+<header>
+  <h1>Drive Replay</h1>
+  @if (store.session(); as session) {
+    <p>{{ session.title }}</p>
+  }
+  <p class="connection" [class.online]="store.connection() === CONNECTION.ONLINE">
+    @switch (store.connection()) {
+      @case (CONNECTION.ONLINE) { Connected, {{ store.receivedBytes() / 1024 | number: '1.0-0' }} kB received }
+      @case (CONNECTION.CONNECTING) { Connecting… }
+      @case (CONNECTION.OFFLINE) { Server offline, trying again }
+    }
+  </p>
+</header>
+
+@if (store.session(); as session) {
+  <main>
+    <section class="cameras">
+      @for (camera of session.cameras; track camera.id) {
+        <app-camera-panel [camera]="camera" />
+      }
+    </section>
+
+    <section class="analysis">
+      <dl class="readouts">
+        <div>
+          <dt>Speed</dt>
+          <dd>{{ store.frame()?.ego?.speedKph ?? 0 | number: '1.0-0' }} <small>km/h</small></dd>
+        </div>
+        <div>
+          <dt>Acceleration</dt>
+          <dd>{{ store.frame()?.ego?.acceleration ?? 0 | number: '1.1-1' }} <small>m/s²</small></dd>
+        </div>
+        <div>
+          <dt>Brake</dt>
+          <dd>{{ store.frame()?.ego?.brakePercent ?? 0 | number: '1.0-0' }} <small>%</small></dd>
+        </div>
+      </dl>
+      @defer {
+        <app-scene-view />
+        <app-telemetry-chart />
+      }
+    </section>
+  </main>
+
+  <footer>
+    <button type="button" class="play" (click)="store.togglePlay()">{{ store.playing() ? 'Pause' : 'Play' }}</button>
+    <output>{{ store.timeMs() / 1000 | number: '2.2-2' }} / {{ session.durationMs / 1000 | number: '2.0-0' }} s</output>
+    <div class="timeline">
+      <div class="events">
+        @for (event of session.events; track event.startMs) {
+          <button
+            type="button"
+            [class.active]="event === activeEvent()"
+            [style.left.%]="(event.startMs / session.durationMs) * 100"
+            [style.min-width.%]="((event.endMs - event.startMs) / session.durationMs) * 100"
+            (click)="store.seek(event.startMs)"
+          >
+            {{ event.label }}
+          </button>
+        }
+      </div>
+      <input
+        type="range"
+        aria-label="Position in the drive"
+        min="0"
+        [max]="session.durationMs - session.frameIntervalMs"
+        [step]="session.frameIntervalMs"
+        [value]="store.timeMs()"
+        (input)="seekTo($event.target)"
+      />
+    </div>
+    <div class="rates" role="group" aria-label="Playback speed">
+      @for (rate of rates; track rate) {
+        <button type="button" [attr.aria-pressed]="store.rate() === rate" (click)="store.rate.set(rate)">{{ rate }}×</button>
+      }
+    </div>
+  </footer>
+} @else {
+  <div class="empty">
+    <p>Waiting for the drive server on port 8765.</p>
+    <p>Start it in <code>backend/</code> with <code>python -m drive_replay.server</code></p>
+  </div>
+}
