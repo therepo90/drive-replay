@@ -1,0 +1,122 @@
+syntax = "proto3";
+
+package drive;
+
+// Client -> server. The client asks for windows of frames ahead of its playhead.
+message ClientMessage {
+  oneof payload {
+    FrameRequest frames = 1;
+  }
+}
+
+message FrameRequest {
+  uint32 request_id = 1;
+  uint32 start_ms = 2;
+  uint32 end_ms = 3; // exclusive
+}
+
+// Server -> client. SessionInfo is sent once, right after connecting.
+message ServerMessage {
+  oneof payload {
+    SessionInfo session = 1;
+    FrameBatch batch = 2;
+    Error error = 3;
+  }
+}
+
+message Error {
+  uint32 request_id = 1;
+  string message = 2;
+}
+
+message SessionInfo {
+  string id = 1;
+  string title = 2;
+  uint32 duration_ms = 3;
+  uint32 frame_interval_ms = 4;
+  repeated CameraInfo cameras = 5;
+  Telemetry telemetry = 6;
+  repeated DriveEvent events = 7;
+}
+
+message CameraInfo {
+  string id = 1;
+  string label = 2;
+  string video_url = 3;
+}
+
+// One column per signal: smaller on the wire than a message per sample, and ready for charts.
+message Telemetry {
+  repeated uint32 time_ms = 1;
+  repeated float speed_kph = 2;
+  repeated float acceleration = 3; // m/s^2
+  repeated float brake_percent = 4;
+}
+
+enum EventKind {
+  EVENT_KIND_UNSPECIFIED = 0;
+  EVENT_KIND_CUT_IN = 1;
+  EVENT_KIND_HARD_BRAKING = 2;
+  EVENT_KIND_PEDESTRIAN = 3;
+}
+
+message DriveEvent {
+  EventKind kind = 1;
+  string label = 2;
+  uint32 start_ms = 3;
+  uint32 end_ms = 4;
+}
+
+message FrameBatch {
+  uint32 request_id = 1;
+  repeated Frame frames = 2;
+}
+
+message Frame {
+  uint32 time_ms = 1;
+  EgoState ego = 2;
+  repeated TrackedObject objects = 3;
+  repeated CameraDetections cameras = 4;
+}
+
+message EgoState {
+  float speed_kph = 1;
+  float acceleration = 2;
+  float brake_percent = 3;
+  float distance_m = 4;
+}
+
+enum ObjectKind {
+  OBJECT_KIND_UNSPECIFIED = 0;
+  OBJECT_KIND_CAR = 1;
+  OBJECT_KIND_TRUCK = 2;
+  OBJECT_KIND_PEDESTRIAN = 3;
+  OBJECT_KIND_CYCLIST = 4;
+}
+
+// Position in the ego vehicle's frame: x forward, y left, in metres.
+message TrackedObject {
+  uint32 id = 1;
+  ObjectKind kind = 2;
+  float x = 3;
+  float y = 4;
+  float length = 5;
+  float width = 6;
+  float height = 7;
+}
+
+message CameraDetections {
+  string camera_id = 1;
+  repeated Detection detections = 2;
+}
+
+// Box normalized to 0..1 of the image, origin in the top left corner.
+message Detection {
+  uint32 object_id = 1;
+  ObjectKind kind = 2;
+  float confidence = 3;
+  float left = 4;
+  float top = 5;
+  float width = 6;
+  float height = 7;
+}
