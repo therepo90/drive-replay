@@ -1,0 +1,20 @@
+[project]
+name = "drive-replay-backend"
+version = "0.1.0"
+description = "Streams a simulated drive as Protocol Buffers over WebSocket"
+requires-python = ">=3.11"
+dependencies = ["protobuf>=7.37,<8", "websockets>=17,<18"]
+
+[project.optional-dependencies]
+dev = ["grpcio-tools>=1.86,<2", "pillow>=13,<14", "pytest>=9,<10"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["drive_replay", "drive_replay.gen"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
