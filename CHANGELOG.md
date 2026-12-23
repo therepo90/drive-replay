@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 – Compare two detector versions
+
+### Added
+- Comparison of two detector versions on the same drive: precision, recall and IoU per object kind, and the moments where the new version is worse.
+- Drive recordings in files, and two simulated detectors to try the comparison on.
+
 ## 2026-12-23 – First prototype
 
 ### Added

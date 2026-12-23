@@ -1,5 +1,7 @@
 """Turns the scenario into Protocol Buffers messages."""
 
+from collections.abc import Iterator
+
 from .camera import CAMERAS
 from .gen import drive_pb2 as pb
 from .scenario import DURATION_MS, EVENTS, FRAME_INTERVAL_MS, EventKind, Kind, ego_at, frame_times, road_users_at
@@ -54,6 +56,11 @@ def answer(data: bytes) -> pb.ServerMessage:
         return _error(request.request_id, f"a window has to be between 1 and {MAX_WINDOW_MS} ms long")
     frames = [_frame(time_ms) for time_ms in frame_times(request.start_ms, request.end_ms)]
     return pb.ServerMessage(batch=pb.FrameBatch(request_id=request.request_id, frames=frames))
+
+
+def drive_frames() -> Iterator[pb.Frame]:
+    """Every frame of the drive, with the true boxes."""
+    return (_frame(time_ms) for time_ms in frame_times(0, DURATION_MS))
 
 
 def _frame(time_ms: int) -> pb.Frame:

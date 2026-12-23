@@ -44,6 +44,21 @@ functions, which is why the boxes fit exactly.
 A road user whose box lies fully inside a nearer one is treated as hidden. That is a simplification: a box is bigger than the
 vehicle in it.
 
+## Comparing detectors
+
+`evaluation.py` scores a detector against the true boxes, camera by camera and frame by frame:
+
+1. Detections choose a true box of the same kind in the order of their confidence, taking the one with the highest IoU (common area divided by joined area).
+2. With an IoU of at least 0.5 the pair is a true positive. Any other detection is a false positive; a true box left without a pair is a false negative.
+3. Precision is the share of detections that were right, recall the share of objects that were found. They are kept per object kind, because many
+   easy cars would hide missed pedestrians.
+
+`find_regressions` subtracts the errors of the two versions in every frame and joins worse frames at most 200 ms apart, so an engineer gets a list of
+moments to look at instead of single frames.
+
+A recording (`recording.py`) is a file of `Frame` messages, each preceded by its length. Protocol Buffers messages do not mark their own end; with the
+length a long drive can be read one frame at a time.
+
 ## Coordinates
 
 The ego frame has x forward and y left (as in ISO 8855). Three.js looks along -z with x to the right, so `SceneView` places an object at

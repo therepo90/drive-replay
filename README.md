@@ -15,6 +15,7 @@ built and checked on Windows only.
 - A 3D view of the road users around the car; drag to rotate, scroll to zoom
 - Speed, acceleration and brake charts; click a chart to jump to that moment
 - Event markers on the timeline, playback at 0.5×, 1× and 2×, keyboard control (space, left and right arrow)
+- Comparison of two detector versions on the same drive, in the command line: precision, recall, IoU and the moments where the new one is worse
 - Frames streamed in small windows ahead of the playhead; playback waits when data is late and reconnects when the server restarts
 
 | Hard braking | Pedestrian at the roadside |
@@ -60,6 +61,26 @@ cd frontend
 npm run tauri dev
 ```
 
+## Compare two detector versions
+
+```bash
+cd backend
+python -m drive_replay.compare sample recordings       # writes simulated truth, baseline and candidate
+python -m drive_replay.compare report recordings/truth.drive recordings/baseline.drive recordings/candidate.drive
+```
+
+```text
+                     precision            recall          mean IoU
+car             1.000 -> 1.000    0.847 -> 0.815    0.890 -> 0.943
+pedestrian      1.000 -> 1.000    0.871 -> 0.770    0.888 -> 0.940
+...
+Candidate is worse in 27 places, the biggest:
+   22.80 s -  24.30 s   17 more errors
+```
+
+Both "detectors" are simulated: they spoil the true boxes at random with a fixed seed. The simulated candidate places boxes more precisely but misses more
+small objects, which one average score would hide.
+
 ## Develop
 
 ```bash
@@ -71,7 +92,7 @@ cd backend && python -m drive_replay.render_videos ../frontend/public/sample   #
 
 ```text
 proto/      the message schema
-backend/    scenario, cameras, server, video renderer
+backend/    scenario, cameras, server, video renderer, detector comparison
 frontend/   the Angular app, with the Tauri shell in src-tauri/
 docs/       how it works, decisions
 ```
@@ -81,7 +102,7 @@ docs/       how it works, decisions
 
 ## Planned
 
-- Load recorded drives from files instead of the built-in scenario
+- Show recorded drives (`.drive` files) in the page; only the comparison reads them now
 - Start the Python server together with the desktop window
-- Compare the detections of two algorithm versions on the same drive
+- Show the comparison of two detector versions on the timeline
 - Read XVIZ logs
